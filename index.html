@@ -1,0 +1,304 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>الخوارزميات خطوة بخطوة</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="شرح تفاعلي بالعربي المصري لمحاضرات تصميم وتحليل الخوارزميات: ترتيب، تقسيم وغزو، recurrences، رسوم بيانية، وgreedy. Animated step-by-step algorithm visualizer with pseudocode.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* layout: topic list on the start side, one player: stage, caption, controls, pseudocode */
+:root{--bg:#f2f5f7;--panel:#fff;--fg:#15242e;--mut:#5a6b77;--line:#d3dde3;--acc:#0b7a75;--hot:#e0a100;--bad:#c4453c;--ok:#3f8f3a;--blue:#3b6fd1;--soft:#e6edf1;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171c;--panel:#17232b;--fg:#e4edf2;--mut:#93a7b4;--line:#2b3c47;--acc:#3cc4b8;--hot:#f0b830;--bad:#ef7a70;--ok:#74c46c;--blue:#7ea6f5;--soft:#21313b;--on:#08151a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171c;--panel:#17232b;--fg:#e4edf2;--mut:#93a7b4;--line:#2b3c47;--acc:#3cc4b8;--hot:#f0b830;--bad:#ef7a70;--ok:#74c46c;--blue:#7ea6f5;--soft:#21313b;--on:#08151a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.8 Cairo,Tahoma,sans-serif;direction:rtl;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{margin:0;font-size:1.7rem;font-weight:800}h2{margin:0;font-size:1.3rem}
+header p{margin:0 0 14px;color:var(--mut)}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;max-width:1150px;margin:auto}
+header{max-width:1150px;margin:auto}
+nav{display:flex;flex-direction:column;gap:3px}
+nav h3{margin:10px 0 0;font-size:.8rem;color:var(--mut)}
+nav button{text-align:start;border:0;background:none}
+button,input,select{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:3px 11px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav button[aria-current="true"],.primary{background:var(--acc);color:var(--on)}
+main{min-width:0;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.idea{margin:6px 0 0}.cx{color:var(--mut);font-size:.9rem}
+#note{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 12%,var(--panel))}
+#stage{overflow-x:auto;min-height:250px;direction:ltr;text-align:center}
+#cap{min-height:3.8em;border-inline-start:0;background:var(--soft);font-size:1.02rem}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl input[type=range]{flex:1;min-width:120px;padding:0}
+pre{margin:0;direction:ltr;text-align:left;overflow-x:auto;font:13px/1.8 "JetBrains Mono",monospace}
+pre span{display:block;padding:0 8px;white-space:pre}pre span.on{background:var(--hot);color:#16120a}
+bdi{font-family:"JetBrains Mono",monospace;font-size:.93em}
+svg{max-width:100%;height:auto;font:13px "JetBrains Mono",monospace}svg text{fill:var(--fg)}
+.row{display:flex;justify-content:center;gap:5px;margin:8px 0;align-items:flex-end;min-width:max-content}
+.c{min-width:38px;padding:3px 6px;border:2px solid var(--line);border-radius:6px;font:700 14px "JetBrains Mono",monospace;background:var(--panel);text-align:center}
+.c small{display:block;font-weight:400;font-size:10px;color:var(--mut)}
+.hot{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 25%,var(--panel))}
+.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--panel))}
+.blue{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 22%,var(--panel))}
+.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--panel))}
+.dim{opacity:.35}
+.lbl{color:var(--mut);font-size:12px;align-self:center;min-width:52px}
+table{border-collapse:collapse;margin:8px auto;font:13px "JetBrains Mono",monospace}td,th{border:1px solid var(--line);padding:2px 10px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;flex-wrap:wrap}nav h3{width:100%}}
+</style>
+<header><h1>الخوارزميات خطوة بخطوة</h1><p>اختار موضوع، دوس تشغيل أو امشي خطوة خطوة، وتابع السطر المنوّر في الكود. الأمثلة والترقيم من محاضرات د. أحمد ذكري.</p></header>
+<div class="wrap"><nav id="nav"></nav><main>
+<div class="box"><h2 id="title"></h2><p class="idea" id="idea"></p><div class="cx" id="cx"></div></div>
+<div class="box" id="note" hidden></div>
+<div class="box ctl" id="inbar"><label for="inp" id="inlbl"></label><input id="inp" dir="ltr"><button id="apply">طبّق</button><span id="ex" class="ctl"></span></div>
+<div class="box" id="stage"></div>
+<div class="box" id="cap" aria-live="polite"></div>
+<div class="box ctl"><button id="play" class="primary">▶ تشغيل</button><button id="prev">السابق</button><button id="next">التالي</button><input type="range" id="seek" min="0" value="0" aria-label="الخطوة"><bdi id="count" dir="ltr"></bdi><select id="speed" aria-label="السرعة"><option value="2000">بطيء</option><option value="1100" selected>عادي</option><option value="450">سريع</option></select></div>
+<div class="box" id="codebox"><pre id="code"></pre></div>
+</main></div>
+<script>
+const m=x=>`<bdi dir="ltr">${x}</bdi>`;
+const T=[];
+function add(g,id,title,idea,cx,code,gen,input,note){T.push({g,id,title,idea,cx,code,gen,input,note})}
+const cells=(a,cls=()=>'',lab,idx=true,base=1)=>`<div class="row">${lab?`<span class="lbl">${lab}</span>`:''}${a.map((v,i)=>`<div class="c ${cls(i)}">${v}${idx?`<small>${i+base}</small>`:''}</div>`).join('')}</div>`;
+const svg=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" width="${w}">${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--line)',w=2,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+const tx=(x,y,s,extra='')=>`<text x="${x}" y="${y}" text-anchor="middle" ${extra}>${s}</text>`;
+const node=(x,y,s,c='var(--panel)',r=18)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--fg)" stroke-width="1.5"/>`+tx(x,y+5,s);
+const mix=c=>`color-mix(in srgb,var(--${c}) 40%,var(--panel))`;
+function plot(series,xmax,ymax,extra=()=>''){const W=520,H=300,X=x=>40+x/xmax*(W-130),Y=y=>H-30-y/ymax*(H-50);
+let s=ln(40,H-30,W-90,H-30,'var(--mut)')+ln(40,H-30,40,15,'var(--mut)')+tx(W-80,H-26,'n');
+series.forEach(([f,c,name,d])=>{let p=[],last;for(let i=1;i<=200;i++){const x=i*xmax/200,y=f(x);if(y>ymax)break;if(y>=0){p.push(X(x)+','+Y(y));last=[X(x),Y(y)]}}
+s+=`<polyline points="${p.join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="${d||''}"/>`;if(last)s+=`<text x="${last[0]+4}" y="${last[1]+4}" style="fill:${c}">${name}</text>`});
+return svg(W,H,s+extra(X,Y,H))}
+
+const box=(a,cls='hot')=>a.map((r,i)=>`<p class="c ${i===a.length-1?cls:''}" style="margin:6px auto;max-width:560px">${r}</p>`).join('');
+const lines=rows=>rows.map((r,i)=>({v:box(rows.slice(0,i+1).map(x=>x[0])),c:r[1],l:r[2]??-1}));
+const tbl=rows=>`<table>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+function graph(P,edges,o={}){const {nc=()=>'var(--panel)',ec=()=>null,dir,wt,badge,w=460,h=250}=o;let s='';
+for(const e of edges){const [a,b,d]=e,c=ec(e),[x1,y1]=P[a],[x2,y2]=P[b],col=c||'var(--mut)';
+if(a===b){s+=`<circle cx="${x1+22}" cy="${y1}" r="12" fill="none" stroke="${col}" stroke-width="2"/>`;continue}
+const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L;
+s+=ln(x1,y1,x2,y2,col,c?5:1.6);
+if(dir){const X=x2-ux*19,Y=y2-uy*19;s+=`<polygon points="${X},${Y} ${X-ux*11-uy*6},${Y-uy*11+ux*6} ${X-ux*11+uy*6},${Y-uy*11-ux*6}" fill="${col}"/>`}
+if(wt)s+=tx((x1+x2)/2-uy*11,(y1+y2)/2+ux*11+4,d,'style="font-weight:700"')}
+for(const k in P){s+=node(...P[k],k,nc(k),18);if(badge)s+=tx(P[k][0],P[k][1]-23,badge(k),'style="fill:var(--acc);font-weight:700"')}
+return svg(w,h,s)}
+add('lec1 و lec2: التحليل','growth','معدلات النمو (Growth rates)','بنقارن الخوارزميات بإزاي وقتها بيكبر لما حجم المدخلات <bdi>n</bdi> يكبر، مش بالثواني.',`من الأسرع للأبطأ: ${m('1 < log n < log² n < n < n log n < n² < n³ < 2ⁿ')}`,
+['1        constant','log n    logarithmic','log^2 n  log squared','n        linear','n log n','n^2      quadratic','n^3      cubic','2^n      exponential'],()=>{
+const F=[[x=>1,'var(--mut)','1'],[Math.log2,'var(--ok)','log n'],[x=>Math.log2(x)**2,'var(--mut)','log² n'],[x=>x,'var(--blue)','n'],[x=>x*Math.log2(x),'var(--acc)','n log n'],[x=>x*x,'var(--hot)','n²'],[x=>x**3,'var(--fg)','n³'],[x=>2**x,'var(--bad)','2ⁿ']];
+return F.map((f,i)=>({v:plot(F.slice(0,i+1),16,70)+`<table><tr><th>n</th>${[2,4,8,16].map(n=>`<td>${n}</td>`).join('')}</tr><tr><th>${f[2]}</th>${[2,4,8,16].map(n=>`<td>${+f[0](n).toFixed(0)}</td>`).join('')}</tr></table>`,c:`بنضيف ${m(f[2])}. بص على المنحنى: كل ما يطلع أسرع، الخوارزمية أسوأ مع المدخلات الكبيرة.`,l:i}))});
+
+add('lec1 و lec2: التحليل','asym','Asymptotic Notations: O, Ω, Θ, o, ω','بنحدد حدود لمعدل نمو <bdi>f(n)</bdi> ونتجاهل الثوابت والحدود الصغيرة.','o و ω زي &lt; و &gt; ، أما O و Ω فزي ≤ و ≥',
+['O: 0 <= f(n) <= c g(n)   for all n >= n0','Ω: 0 <= c g(n) <= f(n)   for all n >= n0','Θ: c1 g(n) <= f(n) <= c2 g(n)','o: f(n) < c g(n)   for ANY c > 0','ω: c g(n) < f(n)   for ANY c > 0'],()=>{
+const P=(f,g,x,y,n0)=>plot([f,g],x,y,(X,Y,H)=>ln(X(n0),H-30,X(n0),20,'var(--mut)',1,'3 3')+tx(X(n0),H-12,'n0='+n0));
+const a=P([x=>2*x*x,'var(--blue)','2n²'],[x=>x**3,'var(--bad)','n³'],5,100,2),b=P([Math.sqrt,'var(--blue)','√n'],[Math.log2,'var(--ok)','lg n'],40,7,16),c=plot([[x=>.5*x*x-3*x,'var(--fg)','½n²−3n'],[x=>.5*x*x,'var(--bad)','½n²'],[x=>x*x/8,'var(--ok)','n²/8']],20,150);
+return [{v:a,c:`<b>O (حد أعلى):</b> مثال المحاضرة ${m('2n² = O(n³)')} بـ ${m('c=1, n0=2')}. دي "مساواة" اتجاه واحد، معناها إن 2n² عنصر في المجموعة O(n³).`,l:0},
+{v:b,c:`<b>Ω (حد أدنى):</b> ${m('√n = Ω(lg n)')} بـ ${m('c=1, n0=16')}: من أول n=16 الجذر مش أقل من اللوغاريتم.`,l:1},
+{v:c,c:`<b>Θ:</b> ${m('½n² − 3n = Θ(n²)')}. اقسم على n²: ${m('c1 ≤ ½ − 3/n ≤ c2')}.`,l:2},
+{v:c+box(['c2 = ½  (n ≥ 1)','c1 = 1/8 ,  n0 = 8  :  ½ − 3/8 = 1/8 ✓'],'ok'),c:`الحد الأيمن صح لأي n لما ${m('c2=½')}، والأيسر صح من ${m('n=8')} لما ${m('c1=1/8')}.`,l:2},
+...lines([['Is 6n³ = Θ(n²) ?','إثبات بالتناقض: افترض إن في c2 و n0.'],['6n³ ≤ c2·n²  ⇒  n ≤ c2/6','مستحيل، لأن n بتكبر من غير حدود و c2 ثابت. يبقى 6n³ ≠ Θ(n²).',2],['2n² = o(n³) ,  n0 = 2/c','o: لأي c مهما كان صغير.',3],['n²/2 = ω(n) ,  n > 2c','ω: لأي c مهما كان كبير.',4]])]},null,
+'سلايد 14 في lec2 بيختار <bdi>c2 = 1/4</bdi>، وده مش هينفع: <bdi>½n − 3 ≤ n/4</bdi> صح بس لحد <bdi>n = 12</bdi>. لازم <bdi>c2 ≥ ½</bdi>. اسأل الدكتور عنها.');
+add('lec1 و lec2: التحليل','loops','تعقيد الـ Loops (حالات المحاضرة)','عدّ كام مرة <bdi>k++</bdi> بيتنفذ. الأرقام محسوبة من تشغيل الكود فعلاً.','غيّر n (من 1 لـ 32) وشوف العدد.',
+['k++;                                        // 1 simple','for(i=0;i<n;i++) k++;                       // 2 linear','for(i=n;i>0;i=i/2) k++;                     // 3 log','for(i..n) for(j..n) k++;                    // 4 nested','for(i..n) k++;  for(j..n) k++;              // 5 sequential','for(i..n) for(j=i;j>0;j=j/2) k++;           // 6 n log n','for(i..n) for(j=i;j<n;j++) k++;             // 7','for(i=1;i<=n;i*=2) for(j=1;j<=i;j++) k++;  // 8 power','if(x==5) linear loop else nested n log n    // 9 if-else','f(n): n==0 ? 0 : f(n-1)+n                   // 10 recursive'],t=>{
+const n=Math.min(32,Math.max(1,Math.floor(t[0]||16)));
+const run=f=>{const rows=[];f(i=>rows[i]=(rows[i]||0)+1);return Array.from(rows,x=>x||0)};
+const C=[[h=>h(0),'O(1)','جملة بسيطة: وحدة زمن واحدة.'],[h=>{for(let i=0;i<n;i++)h(i)},'O(n)','Loop خطي.'],
+[h=>{let r=0;for(let i=n;i>0;i=Math.floor(i/2))h(r++)},'O(log n)','i بتتقسم على 2 كل لفة.'],
+[h=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++)h(i)},'O(n²)','Nested: n × n.'],
+[h=>{for(let i=0;i<n;i++)h(0);for(let j=0;j<n;j++)h(1)},'O(n)','ورا بعض: نجمع، n+n = 2n ونشيل الثابت.'],
+[h=>{for(let i=0;i<n;i++)for(let j=i;j>0;j=Math.floor(j/2))h(i)},'O(n log n)','الخارجية خطية والداخلية لوغاريتمية: نضرب.'],
+[h=>{for(let i=0;i<n;i++)for(let j=i;j<n;j++)h(i)},'O(n²)','الداخلية n ثم n−1 ثم n−2 … المجموع n(n+1)/2.'],
+[h=>{let r=0;for(let i=1;i<=n;i*=2){for(let j=1;j<=i;j++)h(r);r++}},'Θ(n)','1+2+4+… ≤ 2n−1، يعني خطي.'],
+[h=>{for(let i=0;i<n;i++)for(let j=i;j>0;j=Math.floor(j/2))h(i)},'the larger branch','if/else: ناخد الفرع الأغلى (هنا الرسمة لفرع else).'],
+[h=>{for(let i=0;i<=n;i++)h(i)},'O(n)','T(n)=T(n−1)+Θ(1): عدد الاستدعاءات n+1.']];
+return C.map(([f,o,c],l)=>{const r=run(f),mx=Math.max(1,...r),tot=r.reduce((a,b)=>a+b,0);
+return {v:`<div class="row" style="height:150px;gap:3px">${r.map(x=>`<div title="${x}" style="width:12px;height:${x/mx*140}px;background:var(--acc)"></div>`).join('')}</div><p>each bar = one outer iteration &nbsp;|&nbsp; total = <b>${tot}</b> → <b>${o}</b></p>`,c,l}})},{label:'n',def:'16'},
+'ملف الـ loops كاتب إن الحالة 8 (power loops) <bdi>O(2ⁿ)</bdi>، بس <bdi>n</bdi> هنا هو الحد الأعلى للـ loop، فالمجموع <bdi>Θ(n)</bdi> (مع n=16 العدد 31). وكمان مثال <bdi>for(i=0;i&lt;n;i=i*2)</bdi> مش هيخلص أبداً لأن i فاضلة صفر، لازم تبدأ من 1.');
+add('lec1: Insertion & Merge','ins','Insertion Sort','زي ترتيب ورق الكوتشينة: خد <bdi>key = A[j]</bdi> وزقّه شمال لحد مكانه في الجزء المترتب.',`Best (مترتبة): ${m('tj=1 → Θ(n)')} — Worst (معكوسة): ${m('tj=j → Θ(n²)')} — Average: ${m('tj≈j/2 → Θ(n²)')}`,
+['INSERTION-SORT(A)','for j = 2 to length[A]','    do key = A[j]','       i = j - 1','       while i > 0 and A[i] > key','           do A[i+1] = A[i]','              i = i - 1','       A[i+1] = key'],a=>{
+const F=[],n=a.length;let j=1,i=-1,tj=0,sum=0;const snap=(c,l,hole,key)=>F.push({v:(key!=null?`<div class="row"><span class="lbl">key</span><div class="c blue">${key}</div></div>`:'')+cells(a.map((v,k)=>k===hole?'·':v),k=>k===hole?'blue':k===i?'hot':k<=j?'ok':'','A')+`<p>t<sub>j</sub> = ${tj} &nbsp; Σt<sub>j</sub> = ${sum}</p>`,c,l});
+snap('العنصر الأول لوحده مترتب. tj = عدد مرات اختبار الـ while.',0);
+for(j=1;j<n;j++){const key=a[j];i=j-1;tj=0;snap(`${m('j='+(j+1))}: ناخد ${m('key='+key)}.`,2,j,key);
+for(;;){tj++;sum++;const go=i>=0&&a[i]>key;snap(i<0?'i وصلت 0، الشرط false.':`اختبار: ${m(a[i]+' > '+key)}؟ ${go?'أيوه':'لأ'}.`,4,i+1,key);if(!go)break;a[i+1]=a[i];i--;snap('نزحزح لليمين ونرجّع i.',5,i+1,key)}
+a[i+1]=key;i=-1;snap(`نحط ${key} في مكانه.`,7)}
+j=n;snap(`مترتبة ✓ مجموع اختبارات الـ while = ${sum}.`,1);return F},{label:'الأرقام',def:'5 2 4 6 1 3',arr:1,ex:[['مثال المحاضرة','5 2 4 6 1 3'],['Best case','1 2 3 4 5 6'],['Worst case','6 5 4 3 2 1']]});
+add('lec1: Insertion & Merge','merge','Merge Sort','Divide: نقسم نصين. Conquer: نرتب كل نص. Combine: ندمج بـ <bdi>MERGE</bdi> في <bdi>Θ(n)</bdi>.',`${m('T(n)=2T(n/2)+Θ(n) = Θ(n lg n)')} — مش in-place`,
+['MERGE-SORT(A, p, r)','if p < r','    q = floor((p + r) / 2)','    MERGE-SORT(A, p, q)','    MERGE-SORT(A, q+1, r)','    MERGE(A, p, q, r)','MERGE: L = A[p..q] + ∞ ,  R = A[q+1..r] + ∞','for k = p to r','    if L[i] <= R[j]: A[k] = L[i++]','    else:            A[k] = R[j++]'],a=>{
+const F=[],n=a.length;const snap=(c,l,lo,hi,extra='',k)=>F.push({v:cells(a,i=>i<lo||i>hi?'dim':i===k?'ok':'blue','A')+extra,c,l});
+(function s(p,r){if(p>=r){snap(`عنصر واحد (${a[p]}) مترتب أصلاً.`,1,p,r);return}const q=(p+r)>>1;
+snap(`نقسم ${m(`p=${p+1}, q=${q+1}, r=${r+1}`)}.`,2,p,r);s(p,q);s(q+1,r);
+const L=[...a.slice(p,q+1),'∞'],R=[...a.slice(q+1,r+1),'∞'];let i=0,j=0;const ex=()=>cells(L,x=>x<i?'dim':x===i?'hot':'','L',false)+cells(R,x=>x<j?'dim':x===j?'hot':'','R',false);
+snap('ننسخ النصين في L و R ونحط ∞ في آخر كل واحد (sentinel).',6,p,r,ex());
+for(let k=p;k<=r;k++){const left=R[j]==='∞'||(L[i]!=='∞'&&L[i]<=R[j]),v=left?L[i++]:R[j++];a[k]=v;snap(`الأصغر ${m(v)} من ${left?'L':'R'} يروح ${m('A['+(k+1)+']')}.`,left?8:9,p,r,ex(),k)}})(0,n-1);
+snap('مترتبة ✓',0,0,n-1);return F},{label:'الأرقام',def:'5 2 4 7 1 3 2 6',arr:1,ex:[['مثال الدمج','5 2 4 7 1 3 2 6'],['مثال التقسيم','5 12 4 1 2 8 2 6 10']]});
+add('lec3: Recurrences','sub','Substitution Method','خمّن شكل الحل، أثبته بالـ induction، وحل عشان الثوابت.','',
+['1. Guess the form of the solution','2. Verify by mathematical induction','3. Solve for the constants'],()=>lines([
+['T(n) = 4T(n/2) + n ,  T(1) = Θ(1)','المثال الأول في المحاضرة.'],
+['Guess O(n³): assume T(k) ≤ c·k³ for k < n','التخمين والفرضية.',0],
+['T(n) ≤ 4c(n/2)³ + n = (c/2)n³ + n','نعوّض.',1],
+['= cn³ − ((c/2)n³ − n)   [desired − residual]','نكتبها: المطلوب ناقص الباقي.',1],
+['≤ cn³  when c ≥ 2 , n ≥ 1  ✓','الباقي موجب، فالإثبات نجح.',2],
+['Base: T(1) = Θ(1) ≤ c','نختار c كبير كفاية.',2],
+['T(n) = T(⌊n/2⌋) + T(⌈n/2⌉) + 1 , guess O(n)','المثال التاني.',0],
+['≤ c⌊n/2⌋ + c⌈n/2⌉ + 1 = cn + 1  ✗','ده مش بيثبت T(n) ≤ cn لأي c.',1],
+['New guess: T(k) ≤ ck − b','نقوّي الفرضية بطرح حد أصغر (revising the guess).',0],
+['≤ (c⌊n/2⌋ − b) + (c⌈n/2⌉ − b) + 1 = cn − 2b + 1','نعوّض تاني.',1],
+['= cn − b − (b − 1) ≤ cn − b  when b ≥ 1  ✓','يبقى T(n) = O(n).',2],
+['T(n) = 2T(⌊n/2⌋ + 17) + n  →  guess O(n lg n)','إزاي تخمّن: الـ +17 مش بتفرق لما n تكبر. المحاضرة سايبة الإثبات تمرين.',0]]));
+add('lec3: Recurrences','rtree','Recursion Tree','كل node تكلفة مسألة فرعية. نجمع كل مستوى، وبعدين نجمع المستويات.',`Geometric series: ${m('1+x+x²+… = 1/(1−x)')} لما ${m('|x|<1')}`,
+['root = the non-recursive cost','expand each T(size) into cost + children','sum each level','sum all levels'],()=>{
+const tree=(lv,sum,d,s)=>{const xs=[[250],[120,380],[60,180,320,440]];let o='';for(let i=1;i<d;i++)xs[i].forEach((x,k)=>o+=ln(xs[i-1][k>>1],30+(i-1)*75,x,30+i*75));for(let i=0;i<d;i++){xs[i].forEach((x,k)=>o+=`<rect x="${x-40}" y="${15+i*75}" width="80" height="30" rx="7" fill="var(--panel)" stroke="var(--fg)"/>`+tx(x,35+i*75,lv[i][k]));if(i<s)o+=tx(560,35+i*75,sum[i],'style="fill:var(--acc)"')}return svg(640,200,o)};
+const A=[['n²'],['(n/4)²','(n/2)²'],['(n/16)²','(n/8)²','(n/8)²','(n/4)²']],As=['n²','5/16 n²','25/256 n²'],B=[['cn'],['cn/2','cn/2'],['cn/4','cn/4','cn/4','cn/4']],Bs=['cn','cn','cn'];
+const F=[];const go=(lv,sm,eq,end,endc)=>{[[1,0,'الجذر.',0],[2,0,'نفرد الأبناء.',1],[3,0,'مستوى كمان، لحد Θ(1).',1],[3,1,'مجموع المستوى 0.',2],[3,2,'مجموع المستوى 1.',2],[3,3,'مجموع المستوى 2.',2]].forEach(([d,s,c,l])=>F.push({v:`<p>${eq}</p>`+tree(lv,sm,d,s),c,l}));F.push({v:`<p>${eq}</p>`+tree(lv,sm,3,3)+box([end],'ok'),c:endc,l:3})};
+go(A,As,'T(n) = T(n/4) + T(n/2) + n²','n²(1 + 5/16 + (5/16)² + …) = Θ(n²)','متوالية هندسية نسبتها أقل من 1، فالجذر هو المسيطر.');
+go(B,Bs,'T(n) = 2T(n/2) + cn   (merge sort)','h = lg n , leaves = n  →  Total = Θ(n lg n)','كل مستوى تكلفته cn، وعدد المستويات حوالي lg n.');return F});
+add('lec3: Recurrences','master','Master Theorem','قارن <bdi>f(n)</bdi> بـ <bdi>n^(log_b a)</bdi>: مين بيكبر أسرع؟',`اكتب a b k j حيث ${m('f(n) = n^k · lg^j n')}. الأزرار هي أمثلة وتمارين المحاضرة.`,
+['T(n) = a T(n/b) + f(n) ,  a >= 1, b > 1','Case 1: f = O(n^(p-e))                -> Θ(n^p)','Case 2: f = Θ(n^p lg^j n), j >= 0     -> Θ(n^p lg^(j+1) n)','Case 3: f = Ω(n^(p+e)) + regularity   -> Θ(f(n))'],t=>{
+const a=t[0]>=1?t[0]:4,b=t[1]>1?t[1]:2,k=t[2]>=0?t[2]:1,j=t[3]||0,p=Math.log(a)/Math.log(b),r=+p.toFixed(3);
+const same=Math.abs(k-p)<1e-5,cs=same?(j>=0?2:0):k<p?1:3;
+const pw=(e,l)=>[e===0?'':e===1?'n':'n^'+e,l===0?'':l===1?'lg n':'lg^'+l+' n'].filter(Boolean).join(' ')||'1';
+const res=cs===0?'Master method does not apply':cs===1?`Θ(${pw(r,0)})`:cs===2?`Θ(${pw(r,j+1)})`:`Θ(${pw(k,j)})`;
+const bb=+b.toFixed(3),rows=[[`T(n) = ${a}·T(n/${bb}) + ${pw(k,j)}`,`${m(`a=${a}, b=${bb}`)}`,0],[`p = log_b a = ${r}  →  n^p = ${pw(r,0)}`,'احسب الحد الأول.',0],[`compare  f(n) = ${pw(k,j)}  with  ${pw(r,0)}`,cs===1?'f أبطأ بعامل polynomial، يبقى الأوراق هي المسيطرة.':cs===3?'f أسرع بعامل polynomial.':cs===2?'نفس معدل النمو (مع قوة lg).':'f أصغر من n^p بعامل lg بس، ومش polynomial.',cs||-1]];
+if(cs===3)rows.push([`regularity: a·f(n/b) ≤ c·f(n) , c = ${+(a/b**k).toFixed(3)} < 1 ✓`,'لازم نتأكد من الشرط ده في Case 3.',3]);
+rows.push([(cs?`Case ${cs}: `:'')+res,cs?'النتيجة.':'استخدم طريقة تانية (recursion tree أو substitution).',cs||-1]);return lines(rows)},
+{label:'a b k j',def:'4 2 1 0',arr:1,ex:[['4T(n/2)+n','4 2 1 0'],['4T(n/2)+n²','4 2 2 0'],['4T(n/2)+n³','4 2 3 0'],['4T(n/2)+n²/lg n','4 2 2 -1'],['(a) 2T(n/2)+n⁴','2 2 4 0'],['(b) T(7n/10)+n','1 1.4285714 1 0'],['(d) 16T(n/4)+n²','16 4 2 0'],['(e) 2T(n/2)+√n','2 2 0.5 0']]},
+'تمرين (c): <bdi>T(n) = T(n−2) + n²</bdi> مينفعش فيه Master Theorem لأنه مش على صورة <bdi>n/b</bdi>.');
+add('lec4,5: Divide & Conquer','bsearch','Binary Search','قارن بالعنصر اللي في النص وارمي النص التاني. لازم الـ array تكون مترتبة.',`${m('T(n)=T(n/2)+Θ(1)=Θ(log n)')}`,
+['lo = 1, hi = n','while lo <= hi','    mid = (lo+hi)/2','    if A[mid] == x: return mid','    if A[mid] < x: lo = mid+1  else hi = mid-1','return -1'],t=>{
+const x=t[0],a=t.slice(1).sort((p,q)=>p-q),F=[];let lo=0,hi=a.length-1;
+const snap=(c,l,md)=>F.push({v:`<p>x = <b>${x}</b></p>`+cells(a,i=>i===md?'hot':i<lo||i>hi?'dim':'blue','A'),c,l});
+snap('نبدأ بالـ array كلها.',0);
+while(lo<=hi){const md=(lo+hi)>>1;snap(`النص: ${m('A['+(md+1)+']='+a[md])}.`,2,md);if(a[md]===x){snap(`لقيناه في index ${md+1} ✓`,3,md);return F}const up=a[md]<x;up?lo=md+1:hi=md-1;snap(`${m(x+(up?' > ':' < ')+a[md])} فنرمي النص ال${up?'شمال':'يمين'}.`,4)}
+snap('العنصر مش موجود.',5);return F},{label:'أول رقم هو x والباقي الـ array',def:'9 3 5 7 8 9 12 15',arr:1});
+
+add('lec4,5: Divide & Conquer','power','Powering a Number','بدل ما تضرب x في نفسها n مرة، احسب النص مرة واحدة وربّعه.',`${m('T(n)=T(n/2)+Θ(1)=Θ(log n)')}`,
+['pow(x, n)','    if n == 0: return 1','    h = pow(x, n/2)','    if n even: return h*h','    else:      return x*h*h'],t=>{
+const x=t[0]??2,n=Math.min(30,Math.max(0,Math.floor(t[1]??13))),F=[],st=[];
+const snap=(c,l)=>F.push({v:st.map((s,i)=>`<p class="c ${i===st.length-1?'hot':''}" style="margin:5px auto;max-width:260px">${s}</p>`).join(''),c,l});
+(function f(k){st.push(`pow(${x}, ${k})`);snap(k?`نحتاج ${m(`pow(${x}, ${k>>1})`)} الأول.`:'وصلنا للـ base case.',k?2:1);if(!k){st[st.length-1]+=' = 1';snap('أي رقم أس 0 = 1.',1);st.pop();return 1}
+const h=f(k>>1),r=k%2?x*h*h:h*h;st[st.length-1]+=' = '+r;snap(`${k%2?'n فردي':'n زوجي'}: ${m((k%2?x+'·':'')+h+'·'+h+' = '+r)}.`,k%2?4:3);st.pop();return r})(n);return F},{label:'x n',def:'2 13',arr:1});
+
+add('lec4,5: Divide & Conquer','fib','Fibonacci (Recursive Squaring)','قوة المصفوفة <bdi>[[1,1],[1,0]]ⁿ</bdi> جواها <bdi>Fn</bdi>، ونحسبها بالتربيع المتكرر.',`Naive recursive: ${m('Ω(φⁿ)')} — Bottom-up: ${m('Θ(n)')} — Recursive squaring: ${m('Θ(lg n)')}`,
+['[[F(n+1),F(n)],[F(n),F(n-1)]] = [[1,1],[1,0]]^n','M(1) = [[1,1],[1,0]]','H = M(n/2);  if n even: H*H','if n odd: H*H*[[1,1],[1,0]]'],t=>{
+const n=Math.min(40,Math.max(1,Math.floor(t[0]||10))),F=[],B=[1,1,1,0];
+const mul=(x,y)=>[x[0]*y[0]+x[1]*y[2],x[0]*y[1]+x[1]*y[3],x[2]*y[0]+x[3]*y[2],x[2]*y[1]+x[3]*y[3]];
+const rows=[];const push=(k,M,c,l)=>{rows.push(`<div style="display:inline-block;vertical-align:top;margin:4px">M^${k}${tbl([[M[0],M[1]],[M[2],M[3]]])}</div>`);F.push({v:rows.join(''),c,l})};
+F.push({v:box(['F0=0, F1=1, F(n)=F(n−1)+F(n−2)']),c:`عايزين ${m('F('+n+')')}.`,l:0});
+(function M(k){if(k===1){push(1,B,'الـ base case.',1);return B}const h=M(k>>1);let r=mul(h,h);if(k%2)r=mul(r,B);push(k,r,k%2?'k فردي: نربّع ونضرب في المصفوفة الأساسية.':'k زوجي: نربّع النتيجة اللي قبلها.',k%2?3:2);return r})(n);
+let P=[1,0,0,1];for(let i=0;i<n;i++)P=mul(P,B);F.push({v:rows.join('')+box([`F(${n}) = ${P[1]}`],'ok'),c:'F(n) هو العنصر اللي فوق على اليمين.',l:0});return F},{label:'n',def:'10'});
+add('lec4,5: Divide & Conquer','matmul','Matrix Multiplication و Strassen','العادي: 3 loops. التقسيم العادي: 8 ضربات. Strassen: 7 ضربات بس.',`Standard ${m('Θ(n³)')} — D&C: ${m('8T(n/2)+Θ(n²)=Θ(n³)')} — Strassen: ${m('7T(n/2)+Θ(n²)=Θ(n^lg7) ≈ n^2.81')}`,
+['standard: for i, j, k: c[i][j] += a[i][k]*b[k][j]','D&C: r=ae+bg  s=af+bh  t=ce+dg  u=cf+dh   (8 mults)','Strassen: P1..P7                           (7 mults)','combine r, s, t, u with + and -'],()=>{
+const [a,b,c,d,e,f,g,h]=[1,3,5,7,6,8,4,2];
+const head=C=>`<div class="row" style="gap:20px;align-items:center">A${tbl([['a=1','b=3'],['c=5','d=7']])}B${tbl([['e=6','f=8'],['g=4','h=2']])}C${tbl([[C[0],C[1]],[C[2],C[3]]])}</div>`;
+const F=[],U=['?','?','?','?'];
+[['r = ae + bg',a*e+b*g],['s = af + bh',a*f+b*h],['t = ce + dg',c*e+d*g],['u = cf + dh',c*f+d*h]].forEach(([q,v],i)=>{U[i]=v;F.push({v:head(U)+`<p>${q} = <b>${v}</b></p>`,c:`D&C: ${m(q)} محتاجة ضربتين، فالإجمالي 8 ضربات.`,l:1})});
+const P=[['P1 = a(f−h)',a*(f-h)],['P2 = (a+b)h',(a+b)*h],['P3 = (c+d)e',(c+d)*e],['P4 = d(g−e)',d*(g-e)],['P5 = (a+d)(e+h)',(a+d)*(e+h)],['P6 = (b−d)(g+h)',(b-d)*(g+h)],['P7 = (a−c)(e+f)',(a-c)*(e+f)]];
+const [p1,p2,p3,p4,p5,p6,p7]=P.map(x=>x[1]),ps=n=>P.slice(0,n).map(x=>`<div>${x[0]} = <b>${x[1]}</b></div>`).join(''),V=['?','?','?','?'];
+P.forEach((x,i)=>F.push({v:head(V)+ps(i+1),c:`Strassen، ضربة ${i+1}: ${m(x[0]+' = '+x[1])}.`,l:2}));
+[['r = P5+P4−P2+P6',p5+p4-p2+p6],['s = P1+P2',p1+p2],['t = P3+P4',p3+p4],['u = P5+P1−P3−P7',p5+p1-p3-p7]].forEach(([q,v],i)=>{V[i]=v;F.push({v:head(V)+ps(7)+`<p>${q} = <b>${v}</b></p>`,c:`${m(q+' = '+v)}، نفس نتيجة الطريقة العادية.`,l:3})});return F},null,
+'في lec4,5 سلايد L2.31 مكتوب <bdi>t = ce + dh</bdi> و <bdi>u = cf + dg</bdi>. الصح اللي في السلايد اللي قبله: <bdi>t = ce + dg</bdi> و <bdi>u = cf + dh</bdi>.');
+add('lec6: Quicksort & Lower bound','quick','Quick Sort','اختار pivot، حط الأصغر منه شماله والأكبر يمينه، وكرر على الجزئين.',`Average: ${m('Θ(n log n)')} — Worst: ${m('Θ(n²)')} (لو الـ pivot دايماً أصغر أو أكبر عنصر) — Randomized quicksort بيقلل احتمالها`,
+['QUICKSORT(A, p, r)','if p < r','    q = PARTITION(A, p, r)','    QUICKSORT(A, p, q-1);  QUICKSORT(A, q+1, r)','PARTITION: x = A[p];  i = p','for j = p+1 to r','    if A[j] <= x: i = i+1; exchange A[i], A[j]','exchange A[p], A[i];  return i'],a=>{
+const F=[],done=new Set();const snap=(c,l,p,r,i,j,pv)=>F.push({v:cells(a,k=>done.has(k)?'ok':k<p||k>r?'dim':k===pv?'bad':k===j?'hot':k>pv&&k<=i?'blue':'','A'),c,l});
+(function q(p,r){if(p>r)return;if(p===r){done.add(p);snap(`${a[p]} لوحده، مكانه نهائي.`,1,p,r);return}
+const x=a[p];let i=p;snap(`الـ pivot هو أول عنصر ${m(x)} (أحمر).`,4,p,r,i,null,p);
+for(let j=p+1;j<=r;j++){snap(`هل ${m(a[j]+' <= '+x)}؟ ${a[j]<=x?'أيوه':'لأ، نعدّي'}.`,5,p,r,i,j,p);if(a[j]<=x){i++;[a[i],a[j]]=[a[j],a[i]];snap('نكبّر منطقة الأصغر (الأزرق) ونبدّل العنصر جواها.',6,p,r,i,j,p)}}
+[a[p],a[i]]=[a[i],a[p]];done.add(i);snap(`نبدّل الـ pivot لمكانه النهائي ${m('index '+(i+1))}.`,7,p,r);q(p,i-1);q(i+1,r)})(0,a.length-1);
+snap('الـ array اترتبت ✓',3,0,a.length-1);return F},{label:'الأرقام',def:'6 10 13 5 8 3 2 11',arr:1});
+
+add('lec6: Quicksort & Lower bound','qan','تحليل Quicksort','سرعته بتعتمد على الـ partition قسّم فين.','Randomized quicksort: الـ pivot عشوائي، فمفيش input معين بيعمل الـ worst case.',
+['worst: T(n) = T(0) + T(n-1) + Θ(n)','best:  T(n) = 2T(n/2) + Θ(n)','T(n) = T(n/10) + T(9n/10) + Θ(n)'],()=>{
+const chain=d=>{let s='';for(let i=0;i<d;i++){const x=120+i*75,y=30+i*50;if(i<d-1)s+=ln(x,y,x+75,y+50);s+=ln(x,y,x-55,y+45)+node(x-55,y+45,'Θ1','var(--panel)',15)+node(x,y,i?'c(n-'+i+')':'cn',mix('hot'),25)}return svg(520,260,s)};
+const F=[1,2,3,4].map(d=>({v:chain(d),c:d<4?'Worst: الـ array مترتبة أو معكوسة، فالـ pivot أصغر أو أكبر عنصر وجنب بيفضل فاضي.':'الارتفاع h = n، والمجموع متوالية حسابية.',l:0}));
+F.push({v:chain(4)+box(['Θ( Σk ) = Θ(n²)'],'bad'),c:'Worst case = Θ(n²).',l:0});
+F.push({v:box(['T(n) = 2T(n/2) + Θ(n) = Θ(n lg n)'],'ok'),c:'Best: كل مرة بيقسم نصين بالظبط (زي merge sort).',l:1});
+const tr=s=>{let o=ln(260,30,120,100)+ln(260,30,400,100)+ln(120,100,60,170)+ln(120,100,180,170)+ln(400,100,340,170)+ln(400,100,460,170);[[260,30,'cn'],[120,100,'cn/10'],[400,100,'9cn/10'],[60,170,'cn/100'],[180,170,'9cn/100'],[340,170,'9cn/100'],[460,170,'81cn/100']].forEach(([x,y,l])=>o+=`<rect x="${x-42}" y="${y-15}" width="84" height="30" rx="7" fill="var(--panel)" stroke="var(--fg)"/>`+tx(x,y+5,l));if(s)[30,100,170].forEach(y=>o+=tx(545,y+5,'= cn','style="fill:var(--acc)"'));return svg(580,200,o)};
+F.push({v:tr(0),c:'طب لو التقسيم دايماً 1/10 : 9/10؟',l:2},{v:tr(1),c:`كل مستوى كامل تكلفته cn. أقصر فرع ${m('log₁₀ n')} وأطول فرع ${m('log_(10/9) n')}.`,l:2},{v:tr(1)+box(['cn log₁₀ n ≤ T(n) ≤ cn log_(10/9) n + O(n)  →  Θ(n lg n)'],'ok'),c:'Lucky! حتى التقسيم الوحش ده لسه n lg n.',l:2});return F});
+add('lec6: Quicksort & Lower bound','dtree','Decision Tree و Sorting Lower Bound','أي ترتيب بالمقارنات ممكن نمثله بشجرة قرارات: كل node مقارنة، وكل leaf ترتيب ممكن.',`${m('n!')} ورقة ← الارتفاع ${m('h ≥ log₂(n!) = Ω(n log n)')}`,
+['node i:j = compare a[i] with a[j]','left if a[i] <= a[j], else right','leaf = sorted order;  l <= 2^h'],t=>{
+const [a,b,c]=[t[0]??9,t[1]??4,t[2]??6];
+const P={r:[350,30,'1:2'],y:[180,100,'2:3'],n:[520,100,'1:3'],yy:[70,180,'123'],yn:[260,180,'1:3'],ny:[440,180,'213'],nn:[610,180,'2:3'],yny:[200,260,'132'],ynn:[320,260,'312'],nny:[550,260,'231'],nnn:[670,260,'321']};
+const path=['r'];let k='';const ask={'':[a<=b,'a1≤a2'],y:[b<=c,'a2≤a3'],n:[a<=c,'a1≤a3'],yn:[a<=c,'a1≤a3'],nn:[b<=c,'a2≤a3']};const why=[];
+while(ask[k]){const [res,q]=ask[k];why.push([q,res]);k+=res?'y':'n';path.push(k)}
+const draw=upto=>{const on=path.slice(0,upto);let s='';for(const id in P)if(id!=='r'){const par=id.length>1?id.slice(0,-1):'r',h=on.includes(id);s+=ln(P[par][0],P[par][1],P[id][0],P[id][1],h?'var(--hot)':'var(--line)',h?5:2)+tx((P[par][0]+P[id][0])/2,(P[par][1]+P[id][1])/2,id.endsWith('y')?'yes':'no')}
+for(const id in P){const [x,y,l]=P[id];s+=`<rect x="${x-32}" y="${y-15}" width="64" height="30" rx="7" fill="${on.includes(id)?mix('hot'):'var(--panel)'}" stroke="var(--fg)"/>`+tx(x,y+5,l)}
+return cells([a,b,c],()=>'blue','a1 a2 a3',false)+svg(710,290,s)};
+const F=[{v:draw(1),c:'عندنا 3 عناصر، يعني 3! = 6 ترتيبات ممكنة (6 ورقات). نبدأ من الجذر.',l:0}];
+why.forEach(([q,r],i)=>F.push({v:draw(i+2),c:`سؤال ${m(q)}؟ الإجابة <b>${r?'yes':'no'}</b>.`,l:i===why.length-1?2:1}));
+F.push({v:draw(path.length),c:`أسوأ مسار 3 مقارنات = ${m('⌈log₂6⌉')}. عشان كده مفيش comparison sort أحسن من ${m('Ω(n log n)')}.`,l:2});F.push(...lines([['Lemma: a binary tree of height h has l ≤ 2^h leaves','البرهان العام.',2],['n! ≤ l ≤ 2^h  ⇒  h ≥ lg(n!)','لازم ورقة لكل permutation.',2],['h ≥ lg((n/e)^n) = n lg n − n lg e = Ω(n lg n)','بصيغة Stirling. عشان كده merge sort و heapsort optimal.',2]]));return F},{label:'3 أرقام a b c',def:'9 4 6',arr:1});
+
+add('lec7: Counting Sort','count','Counting Sort','من غير أي مقارنات. المدخلات أرقام من <bdi>1</bdi> لـ <bdi>k</bdi>.',`الوقت ${m('Θ(n+k)')} — المساحة ${m('n + n + k')} — stable`,
+['for i = 1 to k:  C[i] = 0','for j = 1 to n:  C[A[j]] = C[A[j]] + 1','for i = 2 to k:  C[i] = C[i] + C[i-1]','for j = n downto 1:','    B[C[A[j]]] = A[j];  C[A[j]] = C[A[j]] - 1'],A=>{
+A=A.map(v=>Math.min(12,Math.max(1,Math.round(v))));const k=Math.max(...A),C=Array(k).fill(0),B=Array(A.length).fill('·'),F=[];
+const snap=(c,l,j,ci,bi)=>F.push({v:cells(A,x=>x===j?'hot':'','A')+cells(C,x=>x===ci?'hot':'blue','C')+cells(B,x=>x===bi?'ok':'','B'),c,l});
+snap(`Loop 1: نصفّر C من 1 لـ ${k}.`,0);
+A.forEach((v,j)=>{C[v-1]++;snap(`Loop 2: لقينا ${m(v)}، نزود ${m('C['+v+']')}.`,1,j,v-1)});
+for(let i=1;i<k;i++){C[i]+=C[i-1];snap(`Loop 3: ${m('C['+(i+1)+']')} = عدد العناصر ≤ ${i+1}.`,2,-1,i)}
+for(let j=A.length-1;j>=0;j--){const v=A[j],pos=C[v-1];B[pos-1]=v;C[v-1]--;snap(`Loop 4: ${m(v)} يروح ${m('B['+pos+']')} وبعدين ننقص ${m('C['+v+']')}.`,4,j,v-1,pos-1)}
+snap('B مترتبة ✓ والعناصر المتساوية فضلت بنفس ترتيبها (stable).',4);return F},{label:'أرقام من 1 لـ 12',def:'4 1 3 4 3',arr:1},
+'لو <bdi>k = O(n)</bdi> الوقت <bdi>Θ(n)</bdi>. ده مش بيكسر <bdi>Ω(n lg n)</bdi> لأن الحد ده للـ comparison sorts بس.');
+add('lec8: Heap Sort','heap','Heap Sort','الـ heap هو array بنشوفها كشجرة: <bdi>parent(i)=⌊i/2⌋</bdi> و <bdi>left=2i</bdi> و <bdi>right=2i+1</bdi>.',`MAX-HEAPIFY: ${m('O(lg n)')} — BUILD-MAX-HEAP: ${m('O(n)')} — HEAPSORT: ${m('O(n lg n)')}`,
+['BUILD-MAX-HEAP: for i = n/2 downto 1: MAX-HEAPIFY(A,i)','HEAPSORT: for i = length[A] downto 2','    exchange A[1] <-> A[i]','    heap-size = heap-size - 1','    MAX-HEAPIFY(A, 1)','MAX-HEAPIFY: largest = max of A[i], left, right','    if largest != i: exchange; MAX-HEAPIFY(A, largest)'],a=>{
+const F=[],n=a.length;let size=n;
+const snap=(c,l,h=[])=>{const pos=i=>{const d=Math.floor(Math.log2(i+1)),k=i-(2**d-1);return[(k+.5)*640/2**d,28+d*65]};let s='';
+for(let i=1;i<size;i++)s+=ln(...pos((i-1)>>1),...pos(i));for(let i=0;i<size;i++)s+=node(...pos(i),a[i],h.includes(i)?mix('hot'):'var(--panel)')+tx(pos(i)[0]+24,pos(i)[1]-12,i+1,'style="fill:var(--mut);font-size:11px"');
+F.push({v:svg(660,28+Math.floor(Math.log2(n))*65+28,s)+cells(a,i=>i>=size?'ok':h.includes(i)?'hot':'','A')+`<p>heap-size = ${size}</p>`,c,l})};
+const heapify=i=>{let b=i;for(const x of[2*i+1,2*i+2])if(x<size&&a[x]>a[b])b=x;snap(`${m('MAX-HEAPIFY(A,'+(i+1)+')')}: نقارن ${a[i]} بولاده.`,5,[i,2*i+1,2*i+2].filter(x=>x<size));if(b!==i){[a[i],a[b]]=[a[b],a[i]];snap(`نبدّل ${m(`A[${i+1}]`)} مع ${m(`A[${b+1}]`)} وننزل.`,6,[i,b]);heapify(b)}};
+snap('العناصر من n/2+1 لـ n أوراق، فبنبدأ من n/2.',0);
+for(let i=(n>>1)-1;i>=0;i--)heapify(i);snap(`بقى Max-Heap. الشغل: ${m('n/4·1 + n/8·2 + … + 1·lg n = O(n)')}.`,0,[0]);
+for(let e=n-1;e>0;e--){[a[0],a[e]]=[a[e],a[0]];snap(`نبدّل ${m('A[1]')} مع ${m(`A[${e+1}]`)}.`,2,[0,e]);size=e;snap(`${m(a[e])} خرج من الـ heap وفي مكانه النهائي.`,3);heapify(0)}
+size=0;snap('مترتبة ✓',1);return F},{label:'الأرقام',def:'4 1 3 2 16 9 10 14 8 7',arr:1,ex:[['Demo المحاضرة','4 1 3 2 16 9 10 14 8 7'],['مثال MAX-HEAPIFY(A,2)','16 4 10 14 7 9 3 2 8 1']]});
+add('lec9: Graphs','grep','Graph Representations','<bdi>G=(V,E)</bdi>. التمثيل: Adjacency Matrix أو Adjacency List.',`Matrix: ${m('Θ(V²)')} — List: ${m('Θ(V+E)')} (مجموع أطوال الـ lists = |E| لو directed و 2|E| لو undirected)`,
+['A[i][j] = 1 if (i,j) in E else 0','Adj[u] = all v with edge (u,v)','undirected: |Adj[v]| = degree(v)','digraph:    |Adj[v]| = out-degree(v)'],()=>{
+const F=[];const run=(P,E,dir,name)=>{const ks=Object.keys(P);for(let n=0;n<=E.length;n++){const es=E.slice(0,n),cur=es[n-1];const has=(x,y)=>es.some(([a,b])=>a===x&&b===y||!dir&&a===y&&b===x);
+F.push({v:graph(P,es,{dir,ec:e=>e===cur?'var(--hot)':null,w:420,h:180})+`<div class="row" style="align-items:flex-start;gap:30px">${tbl([['',...ks],...ks.map(x=>[x,...ks.map(y=>has(x,y)?1:0)])])}${tbl(ks.map(x=>[x,'→ '+ks.filter(y=>has(x,y)).join(', ')]))}</div>`,c:n?`${name}: ضلع ${m('('+cur[0]+','+cur[1]+')')}${dir?' في اتجاه واحد.':' بيتسجل مرتين (المصفوفة symmetric).'}`:`${name}: الرؤوس من غير أضلاع.`,l:n?(dir?1:0):-1})}};
+run({1:[80,40],2:[210,40],3:[300,95],4:[210,150],5:[80,150]},[['1','2'],['1','5'],['2','3'],['2','4'],['2','5'],['3','4'],['4','5']],false,'Undirected');
+run({1:[60,40],2:[180,40],3:[300,40],4:[60,150],5:[180,150],6:[300,150]},[['1','2'],['1','4'],['2','5'],['3','6'],['3','5'],['4','2'],['5','4'],['6','6']],true,'Directed');return F});
+add('lec9: Graphs','bfs','Breadth-First Search (BFS)','بيستكشف الـ graph مستوى مستوى بـ FIFO Queue، ويطلع أقل عدد أضلاع من <bdi>s</bdi>. أبيض = لسه، رمادي = اتشاف، غامق = خلص.',`Aggregate analysis: كل رأس بيدخل ويخرج مرة ${m('O(V)')}، وكل adjacency list بتتقرا مرة ${m('O(E)')} ← ${m('O(V+E)')}`,
+['for each u in V-{s}: color=WHITE, d=∞, π=NIL','color[s]=GRAY, d[s]=0;  ENQUEUE(Q,s)','while Q not empty','    u = DEQUEUE(Q)','    for each v in Adj[u]','        if color[v] == WHITE','            color[v]=GRAY, d[v]=d[u]+1, π[v]=u, ENQUEUE','    color[u] = BLACK'],()=>{
+const F=[];const run=(P,E,dir,s,name)=>{const adj=u=>E.flatMap(([a,b])=>a===u?[b]:!dir&&b===u?[a]:[]);const col={},d={},par={},Q=[s];for(const k in P)col[k]=0;col[s]=1;d[s]=0;let u,cur;
+const snap=(c,l)=>F.push({v:graph(P,E,{dir,badge:k=>d[k]??'∞',nc:k=>col[k]===2?mix('acc'):col[k]===1?mix('mut'):'var(--panel)',ec:([a,b])=>cur&&(a===cur[0]&&b===cur[1]||!dir&&b===cur[0]&&a===cur[1])?'var(--hot)':par[b]===a||!dir&&par[a]===b?'var(--ok)':null})+cells(Q.length?Q:['∅'],()=>'blue','Q',false),c,l});
+snap(`${name}: نبدأ من ${s}.`,1);
+while(Q.length){u=Q.shift();cur=null;snap(`${m('DEQUEUE → '+u)}.`,3);for(const v of adj(u)){cur=[u,v];if(col[v]){snap(`${v} مش أبيض، نعدّي.`,5);continue}col[v]=1;d[v]=d[u]+1;par[v]=u;Q.push(v);snap(`${v} أبيض: ${m(`d=${d[v]}, π=${u}`)} ويدخل الـ Queue.`,6)}cur=null;col[u]=2;snap(`${u} خلص (BLACK).`,7)}
+u=null;snap(`${name} خلص. الأضلاع الخضرا هي الـ BFS tree.`,2)};
+run({a:[40,50],b:[40,130],c:[40,215],d:[140,90],e:[140,170],f:[260,50],g:[260,140],h:[390,50],i:[390,170]},[['a','b'],['a','d'],['b','c'],['b','e'],['d','b'],['d','e'],['e','c'],['e','g'],['e','i'],['g','i'],['g','f'],['f','d'],['f','h'],['h','g'],['i','h']],true,'a','Example 1');
+run({r:[50,70],s:[160,70],t:[270,70],u:[380,70],v:[50,180],w:[160,180],x:[270,180],y:[380,180]},[['s','w'],['s','r'],['w','t'],['w','x'],['r','v'],['t','x'],['t','u'],['x','u'],['x','y'],['u','y']],false,'s','Example 2');return F});
+add('lec10: Greedy','coins','Greedy: Counting Money','كل خطوة خد أكبر فئة مش بتعدّي المبلغ. ساعات بتطلع optimal وساعات لأ.','local optimum مش دايماً global optimum',
+['while amount > 0','    c = largest coin <= amount','    take c;  amount = amount - c'],()=>{
+const F=[];const run=(coins,amt,fmt,name,end)=>{let left=amt;const got=[];const snap=(c,l)=>F.push({v:`<p>${name} &nbsp; remaining = <b>${fmt(left)}</b></p>`+cells(got.length?got.map(fmt):['—'],()=>'ok','',false),c,l});snap('نبدأ بالمبلغ كله.',0);while(left>0){const c=coins.find(x=>x<=left);got.push(c);left-=c;snap(`أكبر فئة مناسبة: ${m(fmt(c))}.`,2)}F.at(-1).c=end(got.length)};
+const usd=x=>'$'+(x/100).toFixed(2);
+run([500,100,25,10,5,1],639,usd,'US money',n=>`${n} قطع، وده optimal للفلوس الأمريكاني.`);
+run([10,7,1],15,x=>x+'kr','krons {1,7,10}',n=>`الـ greedy طلع ${n} عملات، لكن الأفضل 3 (7+7+1). يعني فشل.`);return F});
+add('lec10: Greedy','sched','Greedy: Scheduling على 3 معالجات','9 مهام على 3 processors، وعايزين أقل وقت لانتهاء الكل.','المهمة اللي عليها الدور تروح لأول processor يفضى',
+['sort jobs (longest first / shortest first)','for each job','    give it to the processor that is free first'],()=>{
+const F=[];const draw=(P,cur)=>{let s='';P.forEach((p,i)=>{let x=0;s+=tx(15,30+i*40,'P'+(i+1));p.forEach(j=>{s+=`<rect x="${35+x*12}" y="${12+i*40}" width="${j*12}" height="28" fill="${j===cur?mix('hot'):mix('acc')}" stroke="var(--fg)"/>`+tx(35+x*12+j*6,31+i*40,j);x+=j});s+=tx(35+x*12+16,31+i*40,x,'style="fill:var(--mut)"')});return svg(550,135,s)};
+const run=(jobs,name,c0)=>{const P=[[],[],[]],sum=p=>p.reduce((a,b)=>a+b,0);F.push({v:`<p>${name}</p>`+draw(P),c:c0,l:0});for(const j of jobs){const p=P.reduce((a,b)=>sum(b)<sum(a)?b:a);p.push(j);F.push({v:`<p>${name}</p>`+draw(P,j),c:`المهمة ${m(j)} تروح ${m('P'+(P.indexOf(p)+1))}.`,l:2})}F.at(-1).c=`${name}: الوقت الكلي = ${m(Math.max(...P.map(sum)))} دقيقة.`};
+run([20,18,15,14,11,10,6,5,3],'Longest first','الأطول الأول.');run([3,5,6,10,11,14,15,18,20],'Shortest first','الأقصر الأول.');
+F.push({v:'<p>Optimal</p>'+draw([[20,14],[18,11,5],[15,10,6,3]]),c:'الحل الأمثل 34 دقيقة (102 ÷ 3). إيجاده بتجربة كل التوزيعات بياخد exponential time.',l:-1});return F});
+add('lec10: Greedy','prim',"Prim's MST",'نكبّر مجموعة <bdi>A</bdi>، وكل مرة ناخد أقرب رأس ليها من <bdi>V−A</bdi> (Greedy-choice property).',`array: ${m('O(V²)')} — binary heap: ${m('O(E lg V)')} — ${m('Θ(V)·T(Extract-Min) + Θ(E)·T(Decrease-Key)')}`,
+['Q = V;  key[v] = ∞ for all v;  key[s] = 0','while Q not empty','    u = EXTRACT-MIN(Q)','    for each v in Adj[u]','        if v in Q and w(u,v) < key[v]','            key[v] = w(u,v);  π[v] = u','MST = { (v, π[v]) }'],()=>{
+const F=[];const run=(P,E,s,name)=>{const key={},par={},In=new Set();for(const k in P)key[k]=Infinity;key[s]=0;let u,total=0;const ks=Object.keys(P);
+const snap=(c,l)=>F.push({v:graph(P,E,{wt:1,w:500,h:250,nc:k=>k===u?mix('hot'):In.has(k)?mix('blue'):'var(--panel)',ec:([a,b])=>par[a]===b?(In.has(a)?'var(--acc)':'var(--hot)'):par[b]===a?(In.has(b)?'var(--acc)':'var(--hot)'):null,badge:k=>key[k]===Infinity?'∞':key[k]})+`<p>${name} &nbsp; MST weight = <b>${total}</b></p>`,c,l});
+snap(`${name}: كل الـ keys = ∞ ما عدا البداية ${s}.`,0);
+while(In.size<ks.length){u=ks.filter(k=>!In.has(k)).sort((a,b)=>key[a]-key[b])[0];In.add(u);total+=key[u];snap(`${m('EXTRACT-MIN → '+u)} (key=${key[u]}).`,2);for(const[a,b,w]of E){const v=a===u?b:b===u?a:null;if(v&&!In.has(v)&&w<key[v]){key[v]=w;par[v]=u;snap(`DECREASE-KEY: ${m(`key[${v}]=${w}, π=${u}`)}.`,5)}}}
+u=null;snap(`${name}: وزن الـ MST = ${total} ✓`,6)};
+run({a:[200,35],b:[100,105],c:[300,105],d:[420,105],e:[100,185],f:[200,225],g:[300,185],h:[420,185]},[['a','b',6],['a','c',12],['b','c',5],['c','d',9],['b','e',14],['b','f',8],['c','g',7],['e','f',3],['f','g',10],['g','h',15]],'g','Example 1');
+run({a:[35,135],b:[110,50],c:[230,50],d:[360,50],e:[455,135],f:[360,220],g:[230,220],h:[110,220],i:[175,135]},[['a','b',4],['a','h',8],['b','h',11],['b','c',8],['c','d',7],['c','f',4],['c','i',2],['d','e',9],['d','f',14],['e','f',10],['f','g',2],['g','h',1],['g','i',6],['h','i',7]],'a','Example 2');return F},null,
+'رسمة Example 1 في المحاضرة من غير أسماء للرؤوس، فأنا سميتها a لـ h للتوضيح. الرقم فوق كل رأس هو الـ key.');
+/* ---------- player ---------- */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);let t,F,i=0,timer;
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='▶ تشغيل'};
+const show=n=>{i=Math.max(0,Math.min(F.length-1,n));const f=F[i];$('stage').innerHTML=f.v;$('cap').innerHTML=f.c;$('seek').value=i;$('count').textContent=`${i+1} / ${F.length}`;[...$('code').children].forEach((s,k)=>s.classList.toggle('on',k===f.l))};
+const play=()=>{if(timer)return stop();if(i>=F.length-1)show(0);$('play').textContent='❚❚ إيقاف';timer=setInterval(()=>{show(i+1);if(i>=F.length-1)stop()},+$('speed').value)};
+const parse=s=>s.trim().split(/[\s,،]+/).map(Number).filter(Number.isFinite);
+const build=s=>{let v=parse(s).slice(0,14);if(v.length<(t.input?.arr?2:1))v=parse(t.input?.def||'');F=t.gen(v);$('seek').max=F.length-1;show(0)};
+const open=id=>{stop();t=T.find(x=>x.id===id)||T[0];$('title').textContent=t.title;$('idea').innerHTML=t.idea;$('cx').innerHTML=t.cx;$('code').innerHTML=t.code.map(c=>`<span>${c.replace(/</g,'&lt;')}</span>`).join('');$('inbar').hidden=!t.input;if(t.input){$('inlbl').textContent=t.input.label;$('inp').value=t.input.def}$('note').hidden=!t.note;$('note').innerHTML=t.note?'<b>خد بالك:</b> '+t.note:'';$('ex').innerHTML='';(t.input?.ex||[]).forEach(([l,v])=>{const b=document.createElement('button');b.textContent=l;b.dir='auto';b.onclick=()=>{stop();$('inp').value=v;build(v)};$('ex').append(b)});build(t.input?.def||'');document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===t.id))};
+let g;for(const x of T){if(x.g!==g){g=x.g;const h=document.createElement('h3');h.textContent=g;$('nav').append(h)}const b=document.createElement('button');b.textContent=x.title;b.dataset.id=x.id;b.onclick=()=>{location.hash=x.id;open(x.id)};$('nav').append(b)}
+$('play').onclick=play;$('next').onclick=()=>{stop();show(i+1)};$('prev').onclick=()=>{stop();show(i-1)};$('seek').oninput=e=>{stop();show(+e.target.value)};
+$('speed').onchange=()=>{if(timer){stop();play()}};$('apply').onclick=()=>{stop();build($('inp').value)};$('inp').onkeydown=e=>{if(e.key==='Enter')$('apply').click()};
+addEventListener('hashchange',()=>open(location.hash.slice(1)));open(location.hash.slice(1)||'ins');
+}
+</script>
+
+</body></html>
